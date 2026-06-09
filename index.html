@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konverter PNG ke JPG Modern</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="wrapper">
+        <main class="converter-box">
+            <header class="title-area">
+                <h2>PNG to JPG <span>Converter</span></h2>
+                <p>Ubah format gambar Anda secara instan, aman, dan gratis.</p>
+            </header>
+
+            <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                <div class="drop-zone-content">
+                    <svg class="upload-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    <p>Klik untuk memilih file atau <strong>tarik (drag & drop)</strong> file PNG Anda di sini</p>
+                    <span>Mendukung file .png saja</span>
+                </div>
+                <input type="file" id="fileInput" accept="image/png" style="display: none;">
+            </div>
+
+            <div class="preview-zone" id="previewZone" style="display: none;">
+                <h3>Preview Gambar</h3>
+                <div class="preview-wrapper">
+                    <img id="imagePreview" src="" alt="Preview">
+                </div>
+                <div class="info-tag">Format siap diunduh: <strong>JPG</strong></div>
+                <button class="btn-download" id="downloadBtn">Unduh Gambar JPG</button>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 ImageConverter. All Rights Reserved.</p>
+            <p class="developer">Developed by: <strong>Bettanuary Danu MP</strong></p>
+        </footer>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const previewZone = document.getElementById('previewZone');
+        const imagePreview = document.getElementById('imagePreview');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        let convertedImageUrl = null;
+
+        // Efek Drag & Drop
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('drag-over');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        // Event saat input file diklik biasa
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        // Fungsi Memproses File PNG
+        function handleFile(file) {
+            if (file.type !== 'image/png') {
+                alert('Harap masukkan file berformat PNG saja!');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    // Panggil fungsi untuk konversi ke JPG via Canvas
+                    convertToJpg(img, file.name);
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Fungsi Utama Mengubah PNG ke JPG (Menghapus Transparansi & Set Background Putih)
+        function convertToJpg(img, originalName) {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+
+            // Set dimensi ukuran sesuai gambar asli
+            canvas.width = img.width;
+            canvas.height = img.height;
+
+            // KUNCI KONVERSI: JPG tidak mendukung transparansi, jadi kita beri background putih
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Gambar ulang foto PNG di atas background putih tadi
+            ctx.drawImage(img, 0, 0);
+
+            // Ubah canvas menjadi URL data gambar berformat JPEG dengan kualitas maksimum (1.0)
+            convertedImageUrl = canvas.toDataURL('image/jpeg', 1.0);
+
+            // Tampilkan ke area preview
+            imagePreview.src = convertedImageUrl;
+            previewZone.style.display = 'block';
+
+            // Siapkan tombol unduh
+            const baseName = originalName.substring(0, originalName.lastIndexOf('.')) || originalName;
+            downloadBtn.onclick = function() {
+                const link = document.createElement('a');
+                link.href = convertedImageUrl;
+                link.download = `${baseName}_converted.jpg`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            };
+
+            // Scroll otomatis ke area preview setelah berhasil dikonversi
+            previewZone.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
